@@ -9,6 +9,18 @@ const GLOSS_PAGE = {
   ROT13: '/centre/mission-2',
   'MITRE ATT&CK': '/centre/mission-3',
   'Kill chain': '/centre/mission-3',
+  SPF: '/centre/mission-4',
+  DKIM: '/centre/mission-4',
+  'Domaine sosie': '/centre/mission-4',
+  'Double extension': '/centre/mission-4',
+  DNS: '/centre/mission-5',
+  'SYN / ACK': '/centre/mission-5',
+  Retransmission: '/centre/mission-5',
+  Balise: '/centre/mission-5',
+  'C2 / C&C': '/centre/mission-5',
+  'INPUT / OUTPUT': '/centre/mission-6',
+  DROP: '/centre/mission-6',
+  Confinement: '/centre/mission-6',
 };
 
 /**
@@ -41,7 +53,11 @@ export default function Search() {
     ROUTES.forEach((r) => {
       if (r.title.toLowerCase().includes(v)) out.push({ to: r.path, label: r.title, sub: 'page' });
     });
-    Object.entries(scenario?.glossary || {}).forEach(([k, d]) => {
+    Object.entries(scenario?.academy || {}).forEach(([id, l]) => {
+      if (l.title.toLowerCase().includes(v))
+        out.push({ to: `/academie/${id}`, label: l.title, sub: 'cours de l’Académie' });
+    });
+    Object.entries({ ...scenario?.glossary, ...scenario?.act2?.glossary }).forEach(([k, d]) => {
       if ((k + d).toLowerCase().includes(v)) out.push({ to: GLOSS_PAGE[k] || '/centre/mission-1', label: k, sub: d });
     });
     (scenario?.logs || []).forEach((l) => {

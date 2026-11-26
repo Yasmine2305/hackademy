@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useAsync } from '../../hooks/hooks.js';
 import { api } from '../../services/api.js';
 import { formatDuration } from '../../utils/format.js';
@@ -10,7 +11,9 @@ import { Pane } from '../ui/ui.jsx';
  * Trois états gérés : chargement (squelette), erreur (réessayer), données.
  */
 export default function Leaderboard({ me, refreshKey }) {
-  const { data, loading, error, reload } = useAsync(() => api.leaderboard(10), [refreshKey]);
+  const [mode, setMode] = useState('normal');
+  const { data, loading, error, reload } = useAsync(() => api.leaderboard(10, mode), [refreshKey, mode]);
+  const max = mode === 'crise' ? 150 : 100;
 
   let body;
   if (loading && !data) {
@@ -36,7 +39,9 @@ export default function Leaderboard({ me, refreshKey }) {
   } else if (!data.entries.length) {
     body = (
       <p className="m c-m" style={{ fontSize: 13 }}>
-        Personne n’a encore signé de rapport. Soyez le premier analyste du classement.
+        {mode === 'crise'
+          ? 'Personne n’a encore survécu au mode Crise. Lancez-le depuis le briefing.'
+          : 'Personne n’a encore signé de rapport. Soyez le premier analyste du classement.'}
       </p>
     );
   } else {
@@ -59,7 +64,9 @@ export default function Leaderboard({ me, refreshKey }) {
                 {e.username}
                 {e.username === me ? ' (vous)' : ''}
               </td>
-              <td>{e.score}/100</td>
+              <td>
+                {e.score}/{max}
+              </td>
               <td>{e.duration_s != null ? formatDuration(e.duration_s) : '—'}</td>
             </tr>
           ))}
@@ -73,6 +80,22 @@ export default function Leaderboard({ me, refreshKey }) {
       title="classement des analystes"
       right={data ? `${data.players} analyste${data.players > 1 ? 's' : ''}` : undefined}
     >
+      <div className="lbmode" role="group" aria-label="Classement par mode">
+        {[
+          ['normal', 'normal'],
+          ['crise', 'mode crise'],
+        ].map(([k, label]) => (
+          <button
+            key={k}
+            type="button"
+            className={`chip${mode === k ? ' on' : ''}`}
+            aria-pressed={mode === k}
+            onClick={() => setMode(k)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
       {body}
     </Pane>
   );

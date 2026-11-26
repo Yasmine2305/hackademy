@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useGame } from '../context/GameContext.jsx';
 import Scene from '../components/three/Scene.jsx';
 import { MissionDone, PageHead, Pane } from '../components/ui/ui.jsx';
-import { GlossPane, HintPane, MissionTabs, Objective } from '../components/ui/MissionKit.jsx';
+import { Debrief, GlossPane, HintPane, MissionTabs, Objective, TrainingPane } from '../components/ui/MissionKit.jsx';
 
 const LEVELS = ['ALL', 'WARN', 'DENY', 'CRIT', 'INFO'];
 const QUESTION = [
@@ -52,6 +52,7 @@ export default function Mission1() {
         <PageHead title="Analyser les journaux" crumb="centre/mission_1" tlp="amber" />
         <MissionTabs current={1} />
         <MissionDone n={1} solved={view.missions[1].solved} to="/centre/mission-2" label="Mission suivante" />
+        <Debrief n={1} />
         <div className="grid g-main">
           <div className="stack">
             <Pane title="less /var/log/auth.log" right="srv-03" className="flush">
@@ -163,6 +164,7 @@ export default function Mission1() {
             <Objective n={1}>
               Marquez les 4 événements qui racontent l’intrusion, de la première tentative jusqu’à la perte du paquet.
             </Objective>
+            <TrainingPane n={1} />
             <HintPane mission="m1" />
             <GlossPane terms={['sshd', 'Failed / Accepted', 'svc', 'id=0x7f3a']} />
           </div>

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import SoundPanel from './SoundPanel.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useGame } from '../../context/GameContext.jsx';
 import { NAV } from '../../routes.js';
@@ -11,6 +12,8 @@ const LABELS = {
   '/briefing': 'briefing',
   '/centre': 'centre',
   '/rapport': 'rapport',
+  '/academie': 'académie',
+  '/terminal': 'terminal',
   '/progression': 'progression',
   '/a-propos': 'à propos',
 };
@@ -41,6 +44,7 @@ export default function Header({ section }) {
             })}
           </nav>
           <Search />
+          <SoundPanel />
           <span
             className={`sync${user ? '' : ' local'}`}
             title={

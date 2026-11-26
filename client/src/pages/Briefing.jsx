@@ -93,12 +93,17 @@ function Video() {
 }
 
 export default function Briefing() {
-  const { dispatch, state, busy } = useGame();
+  const { dispatch, state, view, busy, playCine } = useGame();
   const navigate = useNavigate();
   const started = Boolean(state?.startedAt);
+  const [mode, setMode] = useState('normal');
 
   async function accept() {
-    if (!started) await dispatch({ type: 'start' });
+    if (!started) {
+      const r = await dispatch({ type: 'start', mode });
+      if (r) playCine('intro');
+      return;
+    }
     navigate('/centre');
   }
 
@@ -169,6 +174,15 @@ export default function Briefing() {
                 <li>
                   <b className="q">[ ]</b>Signer un rapport d’incident avec un verdict
                 </li>
+                <li className="c-m">
+                  <b className="q">[ ]</b>Acte II : trouver comment le mot de passe a fuité
+                </li>
+                <li className="c-m">
+                  <b className="q">[ ]</b>Acte II : prouver que l’attaquant est toujours là
+                </li>
+                <li className="c-m">
+                  <b className="q">[ ]</b>Acte II : le mettre dehors sans détruire les preuves
+                </li>
               </ul>
             </Pane>
           </div>
@@ -184,6 +198,38 @@ export default function Briefing() {
             </Pane>
             <Pane title="message_rssi.mp4" right="visage flouté">
               <Video />
+            </Pane>
+            <Pane title="mode de jeu" right={started ? 'verrouillé pendant l’enquête' : 'au choix'}>
+              {started ? (
+                <p className="m" style={{ fontSize: 13 }}>
+                  Mode{' '}
+                  <b className={view.mode === 'crise' ? 'c-r' : 'c-g'}>{view.mode === 'crise' ? 'CRISE' : 'NORMAL'}</b>.
+                  Pour en changer, rejouez l’enquête depuis le rapport.
+                </p>
+              ) : (
+                <div className="modes" role="radiogroup" aria-label="Mode de jeu">
+                  {[
+                    ['normal', 'Normal', 'Indices, glossaire, erreurs à −4 pts. Idéal pour apprendre.'],
+                    [
+                      'crise',
+                      'Crise',
+                      '15 min pour l’acte I, sans indice ni glossaire, erreurs à −8. Score ×1,5 si vous tenez.',
+                    ],
+                  ].map(([k, n, d]) => (
+                    <button
+                      key={k}
+                      type="button"
+                      role="radio"
+                      aria-checked={mode === k}
+                      className={`mode${mode === k ? ' on' : ''} m-${k}`}
+                      onClick={() => setMode(k)}
+                    >
+                      <b>{n}</b>
+                      <span>{d}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </Pane>
             <Pane title="fiche incident">
               <div className="kv">
@@ -220,7 +266,8 @@ export default function Briefing() {
             Retour à l’accueil
           </Link>
           <button type="button" className="btn go" onClick={accept} disabled={busy}>
-            {started ? 'Reprendre la mission' : 'Accepter la mission'} <kbd>↵</kbd>
+            {started ? 'Reprendre la mission' : mode === 'crise' ? 'Accepter · mode Crise' : 'Accepter la mission'}{' '}
+            <kbd>↵</kbd>
           </button>
         </div>
       </div>

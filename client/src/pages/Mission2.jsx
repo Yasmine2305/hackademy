@@ -4,7 +4,7 @@ import { useGame } from '../context/GameContext.jsx';
 import { OPS, runRecipe } from '../utils/decoders.js';
 import Scene from '../components/three/Scene.jsx';
 import { MissionDone, PageHead, Pane } from '../components/ui/ui.jsx';
-import { GlossPane, HintPane, MissionTabs, Objective } from '../components/ui/MissionKit.jsx';
+import { Debrief, GlossPane, HintPane, MissionTabs, Objective, TrainingPane } from '../components/ui/MissionKit.jsx';
 
 /** Les deux informations cliquables du texte clair. */
 const ENTITIES = [
@@ -64,6 +64,7 @@ export default function Mission2() {
         <PageHead title="Décoder le message" crumb="centre/mission_2" tlp="amber" />
         <MissionTabs current={2} />
         <MissionDone n={2} solved={view.missions[2].solved} to="/centre/mission-3" label="Mission suivante" />
+        <Debrief n={2} />
         <div className="grid g-main">
           <div className="stack">
             <Pane title="couches du message" right="chaque opération retire une couche" className="flush">
@@ -134,6 +135,7 @@ export default function Mission2() {
             <Objective n={2}>
               Retirez les couches d’encodage, puis repérez dans le texte clair où partent les données et à quelle heure.
             </Objective>
+            <TrainingPane n={2} />
             <HintPane mission="m2" />
             <GlossPane terms={['Base64', 'ROT13']} />
           </div>

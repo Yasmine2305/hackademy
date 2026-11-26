@@ -15,11 +15,42 @@ const Centre = lazy(() => import('./pages/Centre.jsx'));
 const Mission1 = lazy(() => import('./pages/Mission1.jsx'));
 const Mission2 = lazy(() => import('./pages/Mission2.jsx'));
 const Mission3 = lazy(() => import('./pages/Mission3.jsx'));
+const Mission4 = lazy(() => import('./pages/Mission4.jsx'));
+const Mission5 = lazy(() => import('./pages/Mission5.jsx'));
+const Mission6 = lazy(() => import('./pages/Mission6.jsx'));
 const Rapport = lazy(() => import('./pages/Rapport.jsx'));
+const RapportRiposte = lazy(() => import('./pages/RapportRiposte.jsx'));
+const Academie = lazy(() => import('./pages/Academie.jsx'));
+const Lecon = lazy(() => import('./pages/Lecon.jsx'));
+const Terminal = lazy(() => import('./pages/Terminal.jsx'));
+const Certificat = lazy(() => import('./pages/Certificat.jsx'));
 const Progression = lazy(() => import('./pages/Progression.jsx'));
 const APropos = lazy(() => import('./pages/APropos.jsx'));
 const Charte = lazy(() => import('./pages/Charte.jsx'));
 const NotFound = lazy(() => import('./pages/NotFound.jsx'));
+
+/** Chemin → page (l'accueil est la route index). */
+const PAGES = [
+  ['acces', Acces],
+  ['briefing', Briefing],
+  ['centre', Centre],
+  ['centre/mission-1', Mission1],
+  ['centre/mission-2', Mission2],
+  ['centre/mission-3', Mission3],
+  ['centre/mission-4', Mission4],
+  ['centre/mission-5', Mission5],
+  ['centre/mission-6', Mission6],
+  ['rapport', Rapport],
+  ['rapport/riposte', RapportRiposte],
+  ['academie', Academie],
+  ['academie/:id', Lecon],
+  ['terminal', Terminal],
+  ['progression', Progression],
+  ['certificat', Certificat],
+  ['a-propos', APropos],
+  ['charte', Charte],
+  ['*', NotFound],
+];
 
 export default function App() {
   const { scenario, state, error, retry } = useGame();
@@ -41,94 +72,17 @@ export default function App() {
                   </Page>
                 }
               />
-              <Route
-                path="acces"
-                element={
-                  <Page>
-                    <Acces />
-                  </Page>
-                }
-              />
-              <Route
-                path="briefing"
-                element={
-                  <Page>
-                    <Briefing />
-                  </Page>
-                }
-              />
-              <Route
-                path="centre"
-                element={
-                  <Page>
-                    <Centre />
-                  </Page>
-                }
-              />
-              <Route
-                path="centre/mission-1"
-                element={
-                  <Page>
-                    <Mission1 />
-                  </Page>
-                }
-              />
-              <Route
-                path="centre/mission-2"
-                element={
-                  <Page>
-                    <Mission2 />
-                  </Page>
-                }
-              />
-              <Route
-                path="centre/mission-3"
-                element={
-                  <Page>
-                    <Mission3 />
-                  </Page>
-                }
-              />
-              <Route
-                path="rapport"
-                element={
-                  <Page>
-                    <Rapport />
-                  </Page>
-                }
-              />
-              <Route
-                path="progression"
-                element={
-                  <Page>
-                    <Progression />
-                  </Page>
-                }
-              />
-              <Route
-                path="a-propos"
-                element={
-                  <Page>
-                    <APropos />
-                  </Page>
-                }
-              />
-              <Route
-                path="charte"
-                element={
-                  <Page>
-                    <Charte />
-                  </Page>
-                }
-              />
-              <Route
-                path="*"
-                element={
-                  <Page>
-                    <NotFound />
-                  </Page>
-                }
-              />
+              {PAGES.map(([path, Comp]) => (
+                <Route
+                  key={path}
+                  path={path}
+                  element={
+                    <Page>
+                      <Comp />
+                    </Page>
+                  }
+                />
+              ))}
             </>
           ) : (
             <Route path="*" element={<Loading error={error} onRetry={retry} />} />

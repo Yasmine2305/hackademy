@@ -76,7 +76,8 @@ export const api = {
   snapshots: () => request('GET', '/progress/snapshots'),
   restore: (id) => request('POST', `/progress/snapshots/${id}/restore`),
   reports: () => request('GET', '/progress/reports'),
-  leaderboard: (limit = 10) => request('GET', `/leaderboard?limit=${limit}`),
+  leaderboard: (limit = 10, mode = 'normal') => request('GET', `/leaderboard?limit=${limit}&mode=${mode}`),
+  terminal: (line, cwd) => request('POST', '/terminal', { line, cwd }),
 
   contact: (email, message) => request('POST', '/contact', { email, message }),
 };

@@ -58,6 +58,12 @@ export function openDatabase(file) {
   const db = new DatabaseSync(file);
   db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
   db.exec(SCHEMA);
+  // migration : colonne « mode » (normal / crise) ajoutée avec le mode Crise
+  const cols = db
+    .prepare('PRAGMA table_info(reports)')
+    .all()
+    .map((c) => c.name);
+  if (!cols.includes('mode')) db.exec("ALTER TABLE reports ADD COLUMN mode TEXT NOT NULL DEFAULT 'normal'");
   return db;
 }
 
@@ -85,10 +91,10 @@ export function createRepository(db) {
     trimSnapshots: db.prepare(`DELETE FROM snapshots WHERE user_id = ? AND id NOT IN
                                (SELECT id FROM snapshots WHERE user_id = ? ORDER BY id DESC LIMIT ?)`),
 
-    insertReport: db.prepare(`INSERT INTO reports (user_id, case_id, score, duration_s, sha256, created_at)
-                              VALUES (?, ?, ?, ?, ?, ?)`),
+    insertReport: db.prepare(`INSERT INTO reports (user_id, case_id, mode, score, duration_s, sha256, created_at)
+                              VALUES (?, ?, ?, ?, ?, ?, ?)`),
     listReports: db.prepare(
-      'SELECT id, case_id, score, duration_s, sha256, created_at FROM reports WHERE user_id = ? ORDER BY id DESC LIMIT 20',
+      'SELECT id, case_id, mode, score, duration_s, sha256, created_at FROM reports WHERE user_id = ? ORDER BY id DESC LIMIT 20',
     ),
 
     // classement : le meilleur rapport de chaque analyste (score, puis temps le plus court)
@@ -96,11 +102,12 @@ export function createRepository(db) {
                                SELECT u.username, r.score, r.duration_s, r.created_at,
                                       ROW_NUMBER() OVER (PARTITION BY r.user_id
                                                          ORDER BY r.score DESC, r.duration_s ASC) AS rang
-                               FROM reports r JOIN users u ON u.id = r.user_id)
+                               FROM reports r JOIN users u ON u.id = r.user_id
+                               WHERE r.case_id = '0417' AND r.mode = ?)
                              WHERE rang = 1
                              ORDER BY score DESC, duration_s ASC
                              LIMIT ?`),
-    countPlayers: db.prepare('SELECT COUNT(DISTINCT user_id) AS n FROM reports'),
+    countPlayers: db.prepare("SELECT COUNT(DISTINCT user_id) AS n FROM reports WHERE case_id = '0417' AND mode = ?"),
 
     updatePassword: db.prepare('UPDATE users SET password_hash = ? WHERE id = ?'),
     deleteOtherSessions: db.prepare('DELETE FROM sessions WHERE user_id = ? AND token <> ?'),
@@ -122,7 +129,11 @@ export function createRepository(db) {
       q.updatePassword.run(hash, id);
       q.deleteOtherSessions.run(id, keepToken);
     },
-    leaderboard: (limit = 10) => ({ entries: q.leaderboard.all(limit), players: q.countPlayers.get().n }),
+    leaderboard: (limit = 10, mode = 'normal') => ({
+      mode,
+      entries: q.leaderboard.all(mode, limit),
+      players: q.countPlayers.get(mode).n,
+    }),
 
     createSession(token, userId, ttlMs) {
       const t = Date.now();
@@ -152,8 +163,8 @@ export function createRepository(db) {
       return row ? { ...row, state: JSON.parse(row.state) } : null;
     },
 
-    addReport(userId, { caseId, score, durationS, sha256 }) {
-      q.insertReport.run(userId, caseId, score, durationS, sha256, now());
+    addReport(userId, { caseId, mode = 'normal', score, durationS, sha256 }) {
+      q.insertReport.run(userId, caseId, mode, score, durationS, sha256, now());
     },
     listReports: (userId) => q.listReports.all(userId),
 

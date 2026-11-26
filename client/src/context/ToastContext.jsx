@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useMemo, useRef, useState } fro
 
 /** Notifications éphémères (octet restauré, erreur, mission résolue…). */
 const ToastContext = createContext(null);
-const LABEL = { byte: '[+1]', success: '[ok]', error: '[err]', info: '[i]' };
+const LABEL = { byte: '[+1]', success: '[ok]', error: '[err]', info: '[i]', badge: '[★]', level: '[▲]' };
 
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]);

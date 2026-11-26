@@ -8,7 +8,9 @@ import Button from '../components/ui/Button.jsx';
 import { api } from '../services/api.js';
 import { guestStore } from '../services/storage.js';
 import { dayTime, formatDuration } from '../utils/format.js';
-import { ICONS, identRows } from '../assets/pixels.js';
+import { Link } from 'react-router-dom';
+import { BADGE_ICONS, ICONS, identRows } from '../assets/pixels.js';
+import { LESSONS } from '../academy/lessons.jsx';
 import Scene from '../components/three/Scene.jsx';
 import { PageHead, Pane, PixelIcon } from '../components/ui/ui.jsx';
 
@@ -29,7 +31,7 @@ function Bar({ label, pct }) {
 
 export default function Progression() {
   const { user } = useAuth();
-  const { state, view, savedAt, restore } = useGame();
+  const { scenario, state, view, savedAt, restore } = useGame();
   const clock = useClock(state.startedAt, state.finishedAt);
   // sauvegardes et rapports : depuis l'API si connecté, depuis ce navigateur sinon
   const saved = useAsync(
@@ -44,12 +46,8 @@ export default function Progression() {
 
   const name = user?.username || 'invité';
   const m = view.missions;
-  const badges = [
-    ['log', 'Premier log', m[1].solved],
-    ['key', 'Décodeur', m[2].solved],
-    ['clk', 'Chronologue', m[3].solved],
-    ['shd', 'Enquêteur', view.complete],
-  ];
+  const lv = view.level;
+  const pctLv = lv.next ? Math.round(((view.xp - lv.min) / (lv.next - lv.min)) * 100) : 100;
 
   return (
     <main id="main">
@@ -78,11 +76,14 @@ export default function Progression() {
               <div className="kv" style={{ marginTop: 12 }}>
                 <div>
                   <span>score</span>
-                  <b className="c-g">{view.score}/100</b>
+                  <b className="c-g">
+                    {view.score}
+                    {view.act2.unlocked ? ` + ${view.act2.score}` : ''}
+                  </b>
                 </div>
                 <div>
-                  <span>rang</span>
-                  <b>{view.rank}</b>
+                  <span>grade</span>
+                  <b>{view.level.name}</b>
                 </div>
                 <div>
                   <span>enquêtes</span>
@@ -102,6 +103,43 @@ export default function Progression() {
                 </div>
               </div>
               <AccountPanel />
+            </Pane>
+            <Pane title="grade" right={`${view.xp} XP`} className="hot">
+              <div className="grade">
+                <small>
+                  niveau {lv.index + 1}/{scenario.levels.length}
+                </small>
+                <b>{lv.name}</b>
+                <div className="xpbar" role="img" aria-label={`${pctLv} % vers le grade suivant`}>
+                  <i style={{ width: `${pctLv}%` }} />
+                </div>
+                <small>
+                  {lv.next
+                    ? `${lv.next - view.xp} XP avant « ${scenario.levels[lv.index + 1][1]} »`
+                    : 'Grade maximal atteint.'}
+                </small>
+              </div>
+              <ul className="xpsrc">
+                <li>
+                  <span>octets restaurés (meilleur score)</span>
+                  <b>10 XP</b>
+                </li>
+                <li>
+                  <span>cours validé</span>
+                  <b>30 XP</b>
+                </li>
+                <li>
+                  <span>flag du terminal</span>
+                  <b>40 XP</b>
+                </li>
+                <li>
+                  <span>badge</span>
+                  <b>20 XP</b>
+                </li>
+              </ul>
+              <Link className="btn go sm" to="/certificat" style={{ marginTop: 14, width: '100%' }}>
+                Voir mon certificat
+              </Link>
             </Pane>
             <Pane title="sauvegardes" right={user ? 'sync serveur' : 'ce navigateur'}>
               <div aria-busy={saved.loading}>
@@ -133,37 +171,46 @@ export default function Progression() {
               <Bar label="1 journaux" pct={Math.round((m[1].done / 4) * 100)} />
               <Bar label="2 décodage" pct={Math.round((m[2].done / 4) * 100)} />
               <Bar label="3 chronologie" pct={Math.round((m[3].done / 4) * 100)} />
+              <Bar label="4 hameçonnage" pct={Math.round((m[4].done / 4) * 100)} />
+              <Bar label="5 capture" pct={Math.round((m[5].done / 4) * 100)} />
+              <Bar label="6 riposte" pct={Math.round((m[6].done / 4) * 100)} />
             </Pane>
-            <Pane title="badges" right={`${badges.filter((b) => b[2]).length}/4`}>
-              <div className="badges">
-                {badges.map(([icon, label, on]) => (
-                  <div key={icon} className={`bdg${on ? '' : ' off'}`}>
-                    <PixelIcon rows={ICONS[icon]} color={on ? 'var(--green)' : 'var(--dim)'} />
-                    {label}
-                  </div>
-                ))}
+            <Pane title="badges" right={`${view.badges.length}/${scenario.badges.length}`}>
+              <div className="badges b12">
+                {scenario.badges.map(([id, label, how]) => {
+                  const on = view.badges.includes(id);
+                  return (
+                    <div key={id} className={`bdg${on ? '' : ' off'}`} title={how}>
+                      <PixelIcon rows={ICONS[BADGE_ICONS[id]]} color={on ? 'var(--green)' : 'var(--dim)'} />
+                      {label}
+                      <small>{how}</small>
+                    </div>
+                  );
+                })}
               </div>
             </Pane>
             <div className="grid g-2">
-              <Pane title="mini-cours">
+              <Pane title="académie" right={`${view.lessons.length}/${LESSONS.length}`}>
                 <ul className="chk">
-                  <li>
-                    <b className={m[1].solved ? '' : 'q'}>{m[1].solved ? '[x]' : '[ ]'}</b>Lire un journal
-                    d’authentification
-                  </li>
-                  <li>
-                    <b className={m[2].solved ? '' : 'q'}>{m[2].solved ? '[x]' : '[ ]'}</b>Encodage ou chiffrement ?
-                  </li>
-                  <li>
-                    <b className={m[3].solved ? '' : 'q'}>{m[3].solved ? '[x]' : '[ ]'}</b>Lire une chaîne d’attaque
-                  </li>
+                  {LESSONS.map((l) => {
+                    const ok = view.lessons.includes(l.id);
+                    return (
+                      <li key={l.id}>
+                        <b className={ok ? '' : 'q'}>{ok ? '[x]' : '[ ]'}</b>
+                        <Link to={`/academie/${l.id}`}>{scenario.academy[l.id].title}</Link>
+                      </li>
+                    );
+                  })}
                 </ul>
               </Pane>
               <Pane title="git log --oneline" right={user ? 'rapports signés' : undefined}>
                 <div className="glog">
                   {reports.map((r) => (
                     <div key={r.id} title={`SHA-256 ${r.sha256}`}>
-                      <i>*</i> <u>{r.sha256.slice(0, 7)}</u> enquête #{r.case_id}, {r.score}/100
+                      <i>*</i> <u>{r.sha256.slice(0, 7)}</u> {r.case_id === '0417-II' ? 'acte II' : 'enquête'} #
+                      {r.case_id}
+                      {r.mode === 'crise' ? ' [crise]' : ''}, {r.score}/
+                      {r.mode === 'crise' && r.case_id === '0417' ? 150 : 100}
                       {r.duration_s != null ? `, ${formatDuration(r.duration_s)}` : ''}
                     </div>
                   ))}

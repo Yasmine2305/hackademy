@@ -5,6 +5,9 @@ import { useTitle } from '../../hooks/hooks.js';
 import Header from './Header.jsx';
 import Footer from './Footer.jsx';
 import Rail from './Rail.jsx';
+import Cinematic from '../cine/Cinematic.jsx';
+import Prologue from '../cine/Prologue.jsx';
+import Soundtrack from '../cine/Soundtrack.jsx';
 
 /** Gabarit commun : en-tête, rail du paquet (pendant l'enquête), page, pied de page. */
 export default function Layout() {
@@ -31,9 +34,12 @@ export default function Layout() {
   return (
     <>
       <Header section={route?.section} />
-      {route?.inCase && <Rail />}
+      {route?.inCase && <Rail act={route.act === 2 ? 2 : 1} />}
       <Outlet />
       <Footer />
+      <Cinematic />
+      <Prologue />
+      <Soundtrack />
     </>
   );
 }

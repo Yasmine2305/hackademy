@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useGame } from '../context/GameContext.jsx';
+import { ICONS } from '../assets/pixels.js';
 import Scene from '../components/three/Scene.jsx';
 import Hexdump from '../components/ui/Hexdump.jsx';
 import { Pane, Tlp } from '../components/ui/ui.jsx';
@@ -25,7 +26,7 @@ function Step({ n, title, children }) {
 }
 
 export default function Accueil() {
-  const { scenario } = useGame();
+  const { scenario, playCine } = useGame();
   return (
     <main id="main">
       <div className="hero3d">
@@ -59,16 +60,19 @@ export default function Accueil() {
               <Link className="btn" to="/a-propos">
                 C’est quoi Hackademy ?
               </Link>
+              <button type="button" className="btn" onClick={() => playCine('prologue')}>
+                ▶ Voir le prologue
+              </button>
             </div>
             <div className="stats">
               <span>
-                <b>03</b>missions
+                <b>06</b>missions
               </span>
               <span>
-                <b>12</b>octets à retrouver
+                <b>24</b>octets à retrouver
               </span>
               <span>
-                <b>45</b>minutes environ
+                <b>08</b>cours interactifs
               </span>
               <span>
                 <b>00</b>prérequis
@@ -111,7 +115,7 @@ export default function Accueil() {
             <h2>Trois étapes, aucune leçon magistrale</h2>
           </div>
           <div className="pipe">
-            $ briefing <i>|</i> enquete --missions=3 <i>|</i> verdict --tlp=red
+            $ briefing <i>|</i> enquete --actes=2 <i>|</i> riposte <i>|</i> verdict --tlp=red
           </div>
           <div className="grid g-3">
             <Step n="step_01" title="Lire le briefing">
@@ -131,8 +135,8 @@ export default function Accueil() {
 
         <section>
           <div className="sec-h">
-            <div className="crumb"># ls -l ./missions</div>
-            <h2>Trois missions, un vrai outil par mission</h2>
+            <div className="crumb"># ls -l ./missions/acte_1</div>
+            <h2>Acte I : trois missions, un vrai outil par mission</h2>
           </div>
           <div className="grid g-3">
             <MissionCard
@@ -165,6 +169,81 @@ export default function Accueil() {
               text="Remettez les techniques dans l’ordre et situez chacune dans la chaîne d’attaque."
               tool="outil réel : MITRE ATT&CK"
             />
+          </div>
+        </section>
+
+        <section>
+          <div className="sec-h">
+            <div className="crumb"># ls -l ./missions/acte_2</div>
+            <h2>Acte II : remonter jusqu’à l’attaquant</h2>
+            <p className="lead">
+              Débloqué quand le paquet 0x7F3A est complet. Un second paquet à reconstituer, et un nom au bout.
+            </p>
+          </div>
+          <div className="grid g-3">
+            <MissionCard
+              to="/centre/mission-4"
+              code="M04"
+              level="Moyen"
+              perm="drwxr-x--- M04 hameconnage/ 4 octets"
+              scene={<Scene type="voxel" opts={{ rows: ICONS.mail, color: 'amber', small: true }} />}
+              title="Démasquer l’hameçonnage"
+              text="Lisez les en-têtes du courriel qui a tout déclenché : domaine sosie, SPF, lien piégé."
+              tool="outil réel : en-têtes mail"
+            />
+            <MissionCard
+              to="/centre/mission-5"
+              code="M05"
+              level="Difficile"
+              perm="drwxr-x--- M05 capture/ 4 octets"
+              scene={<Scene type="voxel" opts={{ rows: ICONS.net, color: 'green', small: true }} />}
+              title="Lire la capture réseau"
+              text="Filtrez le trafic comme dans Wireshark et prouvez que le malware parle encore à son serveur."
+              tool="outil réel : Wireshark"
+            />
+            <MissionCard
+              to="/centre/mission-6"
+              code="M06"
+              level="Difficile"
+              perm="drwxr-x--- M06 riposte/ 4 octets"
+              scene={<Scene type="voxel" opts={{ rows: ICONS.fw, color: 'amber', small: true }} />}
+              title="Confiner l’incident"
+              text="Écrivez les règles de pare-feu et choisissez les bonnes mesures, sans détruire les preuves."
+              tool="outil réel : iptables"
+            />
+          </div>
+        </section>
+
+        <section>
+          <div className="sec-h">
+            <div className="crumb"># ls ./bonus</div>
+            <h2>Et quand vous bloquez, on vous apprend</h2>
+          </div>
+          <div className="grid g-3 feats">
+            <Link to="/academie" className="feat">
+              <b>Académie</b>
+              <p>
+                Huit cours de cinq minutes avec un labo interactif et un quiz. Deux erreurs sur une mission ? Le bon
+                cours vous est proposé, et chaque quiz réussi rapporte un indice gratuit.
+              </p>
+              <small>./academie →</small>
+            </Link>
+            <Link to="/terminal" className="feat">
+              <b>Terminal srv-03</b>
+              <p>
+                Un vrai shell sur la copie du serveur piraté : ls, grep, find, base64, whois… Six flags cachés, dont un
+                pour les curieux.
+              </p>
+              <small>./terminal →</small>
+            </Link>
+            <Link to="/briefing" className="feat crisis">
+              <b>Mode Crise</b>
+              <p>
+                Quinze minutes, pas d’indice, erreurs doublées. Tenez le délai et votre score est multiplié par 1,5,
+                avec son propre classement.
+              </p>
+              <small>./briefing --mode=crise →</small>
+            </Link>
           </div>
         </section>
 

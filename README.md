@@ -14,8 +14,16 @@
 
 Hackademy est une enquête web en 3D qui apprend la cybersécurité à des débutants.
 L’utilisateur incarne un analyste SOC : un paquet réseau (`0x7F3A`) a disparu, il lui manque
-12 octets. Chaque preuve trouvée dans les trois missions en restaure un. Une fois le paquet complet,
-il révèle le verdict et débloque le rapport d’incident.
+12 octets. Chaque preuve trouvée dans les trois missions de l’acte I en restaure un. Une fois le paquet
+complet, il révèle le verdict et débloque le rapport d’incident… puis l’**acte II « Riposte »** : trois
+missions de plus (hameçonnage, capture réseau Wireshark, confinement iptables) pour remonter jusqu’à
+l’opérateur de l’attaque.
+
+> **Nouveautés** (détail dans [`docs/EXTENSIONS.md`](docs/EXTENSIONS.md)) : acte II, **Académie** de
+> 8 cours interactifs avec quiz corrigés par le serveur (proposés automatiquement après des erreurs, ils
+> rapportent des indices gratuits), débriefing après chaque mission, **terminal Linux** simulé de srv-03
+> avec 6 flags à trouver, **mode Crise** chronométré avec classement séparé, XP, grades, 12 badges,
+> certificat imprimable, cinématiques et habillage sonore synthétisé.
 
 Ce dépôt est la version développée des maquettes de l’objectif 2 : 11 pages dynamiques,
 un frontend React complet et un backend Node.js qui vérifie les réponses, calcule le score et
@@ -44,7 +52,8 @@ Puis ouvrir **http://localhost:3001** dans le navigateur. Arrêter avec `Ctrl + 
 **Parcours de démonstration** (solutions) : Accueil → « Lancer l’enquête » → « Accepter la mission ».
 Mission 1 : marquer les lignes 2, 6, 7, 10 et répondre 23:47. Mission 2 : recette From Base64 puis
 ROT13, cliquer sur 198.51.100.23 et 23h47. Mission 3 : T1110, T1078, T1560, T1048, T1070 puis
-« Vérifier l’ordre ». Le rapport se débloque avec le mot EXFIL:BACKUP.
+« Vérifier l’ordre ». Le rapport se débloque avec le mot EXFIL:BACKUP. Acte II : solutions dans
+[`docs/EXTENSIONS.md`](docs/EXTENSIONS.md) (section 1).
 
 Mode développement (rechargement à chaud) :
 
@@ -55,7 +64,7 @@ npm run dev          # API sur :3001 et site Vite sur http://localhost:5173
 Tests automatisés :
 
 ```bash
-npm test             # 24 tests serveur (node:test) + 10 tests client (Vitest)
+npm test             # 40 tests serveur (node:test) + 16 tests client (Vitest)
 ```
 
 Qualité du code :
@@ -114,8 +123,16 @@ donc pas de tricher : `GET /api/scenario` ne contient ni le mot final, ni l’or
 | `/centre/mission-1` | Journaux | Journal filtrable (texte + niveau), marquage à la souris ou au clavier, question de priorité |
 | `/centre/mission-2` | Décodage | Atelier façon CyberChef : recette d’opérations, sortie en direct, informations cliquables |
 | `/centre/mission-3` | Chronologie | Glisser-déposer (ou clic) des techniques MITRE ATT&CK, vérification serveur |
-| `/rapport` | Rapport | Verrouillé tant que le paquet est incomplet ; verdict, IOC, score final, export PDF (impression), rejouer |
-| `/progression` | Progression | Avatar 3D, barres par mission, badges, points de restauration, rapports signés (SHA-256), déconnexion, suppression du compte |
+| `/centre/mission-4` | Hameçonnage (acte II) | Courriel piégé : en-têtes, domaine sosie, lien trompeur, pièce jointe |
+| `/centre/mission-5` | Capture réseau (acte II) | Liste de trames façon Wireshark, vrais filtres d’affichage, détail et octets |
+| `/centre/mission-6` | Confinement (acte II) | Règles iptables, plan de réponse, flux coupés en direct |
+| `/rapport` | Rapport | Verrouillé tant que le paquet est incomplet ; verdict, IOC, score final, export PDF (impression), rejouer (normal ou Crise) |
+| `/rapport/riposte` | Rapport final | Attribution (OPERATOR:NYX), chronologie complète, nouveaux IOC |
+| `/academie` | Académie | 8 cours, cours conseillés selon vos erreurs, jetons d’indice |
+| `/academie/:cours` | Cours | Sections, labo interactif, quiz corrigé par le serveur |
+| `/terminal` | Terminal srv-03 | Shell simulé côté serveur, 6 flags, easter eggs |
+| `/certificat` | Certificat | Certificat imprimable : scores, compétences, badges |
+| `/progression` | Progression | Avatar 3D, grade et XP, 12 badges, barres par mission, cours validés, points de restauration, rapports signés (SHA-256), classement normal / Crise, déconnexion, suppression du compte |
 | `/a-propos` | À propos | Page de manuel, équipe, stack, **formulaire de contact** envoyé à l’API |
 | `/charte` | Charte graphique | Couleurs, typographies, composants |
 | `*` | 404 | Page introuvable |

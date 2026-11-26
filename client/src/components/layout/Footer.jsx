@@ -22,6 +22,12 @@ export default function Footer() {
               <li>
                 <Link to="/rapport">./rapport</Link>
               </li>
+              <li>
+                <Link to="/academie">./academie</Link>
+              </li>
+              <li>
+                <Link to="/terminal">./terminal</Link>
+              </li>
             </ul>
           </div>
           <div>
@@ -35,6 +41,15 @@ export default function Footer() {
               </li>
               <li>
                 <Link to="/centre/mission-3">./chronologie</Link>
+              </li>
+              <li>
+                <Link to="/centre/mission-4">./hameconnage</Link>
+              </li>
+              <li>
+                <Link to="/centre/mission-5">./capture</Link>
+              </li>
+              <li>
+                <Link to="/centre/mission-6">./riposte</Link>
               </li>
             </ul>
           </div>

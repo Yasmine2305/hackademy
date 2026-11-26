@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useGame } from '../context/GameContext.jsx';
 import Scene from '../components/three/Scene.jsx';
 import { MissionDone, PageHead, Pane } from '../components/ui/ui.jsx';
-import { GlossPane, HintPane, MissionTabs, Objective } from '../components/ui/MissionKit.jsx';
+import { Debrief, GlossPane, HintPane, MissionTabs, Objective, TrainingPane } from '../components/ui/MissionKit.jsx';
 
 /** Mission 3 : glisser-déposer (ou cliquer) les techniques ATT&CK dans la chaîne d'attaque. */
 export default function Mission3() {
@@ -70,6 +70,7 @@ export default function Mission3() {
         <PageHead title="Reconstituer l’attaque" crumb="centre/mission_3" tlp="amber" />
         <MissionTabs current={3} />
         <MissionDone n={3} solved={view.missions[3].solved} to="/rapport" label="Générer le rapport" />
+        <Debrief n={3} />
         <div className="grid g-main">
           <div className="stack">
             <Pane title="kill chain · nuit du 12 mars">
@@ -131,6 +132,7 @@ export default function Mission3() {
               Glissez chaque technique à sa place, ou cliquez sur une carte puis sur une étape. Vérifiez quand les cinq
               sont posées.
             </Objective>
+            <TrainingPane n={3} />
             <HintPane mission="m3" />
             <GlossPane terms={['MITRE ATT&CK', 'Kill chain']} />
           </div>

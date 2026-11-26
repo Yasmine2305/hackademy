@@ -8,6 +8,8 @@ import { ToastProvider } from './context/ToastContext.jsx';
 import './assets/fonts.js';
 import './styles/global.css';
 import './styles/additions.css';
+import './styles/extensions.css';
+import './styles/prologue.css';
 import { initUiScale } from './utils/uiScale.js';
 
 initUiScale();

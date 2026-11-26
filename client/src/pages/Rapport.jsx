@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useGame } from '../context/GameContext.jsx';
 import { useClock } from '../hooks/hooks.js';
@@ -8,9 +8,8 @@ import Hexdump from '../components/ui/Hexdump.jsx';
 import { PageHead, Pane, Tlp } from '../components/ui/ui.jsx';
 
 export default function Rapport() {
-  const { scenario, state, view, dispatch } = useGame();
+  const { scenario, state, view, dispatch, playCine } = useGame();
   const { user } = useAuth();
-  const navigate = useNavigate();
   const clock = useClock(state.startedAt, state.finishedAt);
   const [confirmReset, setConfirmReset] = useState(false);
 
@@ -45,14 +44,16 @@ export default function Rapport() {
   }
 
   const r = view.report;
-  async function replay() {
-    if (!confirmReset) {
-      setConfirmReset(true);
+  async function replay(mode) {
+    if (confirmReset !== mode) {
+      setConfirmReset(mode);
       return;
     }
-    await dispatch({ type: 'reset' });
-    navigate('/briefing');
+    await dispatch({ type: 'reset', mode });
+    playCine('intro');
   }
+  const paidHints = view.hintsUsed - view.free.filter((f) => /^m[123]/.test(f)).length;
+  const perError = view.mode === 'crise' ? scenario.crisis.perError : 4;
 
   return (
     <main id="main">
@@ -174,7 +175,7 @@ export default function Rapport() {
             <Pane title="score final">
               <div className="score">
                 {view.score}
-                <small>/100</small>
+                <small>/{view.mode === 'crise' ? 150 : 100}</small>
               </div>
               <div className="kv" style={{ marginTop: 16 }}>
                 <div>
@@ -183,12 +184,20 @@ export default function Rapport() {
                 </div>
                 <div>
                   <span>indices ({view.hintsUsed})</span>
-                  <b className="c-a">−{view.hintsUsed * 5}</b>
+                  <b className="c-a">−{paidHints * 5}</b>
                 </div>
                 <div>
                   <span>erreurs ({view.errors})</span>
-                  <b className="c-a">−{view.errors * 4}</b>
+                  <b className="c-a">−{view.errors * perError}</b>
                 </div>
+                {view.mode === 'crise' && (
+                  <div>
+                    <span>mode crise</span>
+                    <b className={view.crisis.onTime ? 'c-g' : 'c-r'}>
+                      {view.crisis.onTime ? `×${String(scenario.crisis.multiplier).replace('.', ',')}` : 'hors délai'}
+                    </b>
+                  </div>
+                )}
                 <div>
                   <span>temps</span>
                   <b>{clock}</b>
@@ -204,18 +213,37 @@ export default function Rapport() {
                 <button type="button" className="btn go" style={{ width: '100%' }} onClick={() => window.print()}>
                   Exporter en PDF
                 </button>
+                <Link
+                  className="btn go"
+                  style={{ width: '100%' }}
+                  to={view.act2.complete ? '/rapport/riposte' : '/centre/mission-4'}
+                >
+                  {view.act2.complete ? 'Rapport final (acte II)' : 'Acte II : Riposte →'}
+                </Link>
+                <button type="button" className="btn" style={{ width: '100%' }} onClick={() => playCine('act1')}>
+                  Revoir la cinématique
+                </button>
                 <Link className="btn" style={{ width: '100%' }} to="/progression">
                   Voir ma progression
                 </Link>
-                <button
-                  type="button"
-                  className={`btn${confirmReset ? ' danger' : ''}`}
-                  style={{ width: '100%' }}
-                  onClick={replay}
-                  onBlur={() => setConfirmReset(false)}
-                >
-                  {confirmReset ? 'Confirmer : tout effacer et rejouer' : 'Rejouer l’enquête'}
-                </button>
+                {[
+                  ['normal', 'Rejouer l’enquête'],
+                  ['crise', 'Rejouer en mode Crise'],
+                ].map(([mode, label]) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    className={`btn${confirmReset === mode ? ' danger' : ''}`}
+                    style={{ width: '100%' }}
+                    onClick={() => replay(mode)}
+                    onBlur={() => setConfirmReset(false)}
+                  >
+                    {confirmReset === mode ? 'Confirmer : effacer l’enquête et rejouer' : label}
+                  </button>
+                ))}
+                <p className="m c-m" style={{ fontSize: 12 }}>
+                  Rejouer efface les deux actes, mais garde vos cours, flags, badges et grade.
+                </p>
                 {!user && (
                   <p className="m c-m" style={{ fontSize: 12 }}>
                     Sans compte, ce rapport reste dans ce navigateur. <Link to="/acces">Créer un compte</Link> pour le

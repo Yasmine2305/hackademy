@@ -12,8 +12,16 @@ const PAGES = [
   ['/centre/mission-1', 'Analyser les journaux'],
   ['/centre/mission-2', 'Décoder le message'],
   ['/centre/mission-3', 'Reconstituer l’attaque'],
+  ['/centre/mission-4', 'Riposte'],
+  ['/centre/mission-5', 'Riposte'],
+  ['/centre/mission-6', 'Riposte'],
   ['/rapport', 'Rapport d’incident'],
+  ['/rapport/riposte', 'Rapport final'],
+  ['/academie', 'Académie'],
+  ['/academie/encodage', 'Encodage, chiffrement, hachage'],
+  ['/terminal', 'Terminal srv-03'],
   ['/progression', 'Votre progression'],
+  ['/certificat', 'Certificat'],
   ['/a-propos', 'man hackademy'],
   ['/charte', 'Charte graphique'],
   ['/page-qui-nexiste-pas', 'Ce paquet-là non plus'],
@@ -41,6 +49,8 @@ function watchErrors(page, browserName) {
  */
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
+    // le prologue (joué à chaque visite) est déjà « vu » : les tests vont droit au site
+    sessionStorage.setItem('hackademy.prologue', 'vu');
     document.addEventListener('DOMContentLoaded', () => {
       const s = document.createElement('style');
       s.textContent = 'html{scroll-behavior:auto!important}';
@@ -49,10 +59,41 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
+/** Passe la cinématique en cours (bouton « Passer » / « Continuer », comme un joueur pressé). */
+async function skipCinematic(page) {
+  const dialog = page.getByRole('dialog', { name: 'Cinématique' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: /Passer|Continuer/ }).click();
+  await expect(dialog).toBeHidden();
+}
+
+/** Joue une suite d'actions auprès de l'API et range la partie invitée dans le navigateur. */
+async function seedGuest(page, actions) {
+  let state = null;
+  for (const action of actions) {
+    const r = await page.request.post('/api/game/action', { data: { action, state } });
+    expect(r.ok(), `action ${action.type}`).toBeTruthy();
+    state = (await r.json()).state;
+  }
+  await page.addInitScript((s) => localStorage.setItem('hackademy.guest.v1', JSON.stringify(s)), state);
+  return state;
+}
+
+const ACT1 = [
+  { type: 'start' },
+  ...[2, 6, 7, 10].map((line) => ({ type: 'tagLog', line })),
+  { type: 'answerQ1', choice: 1 },
+  { type: 'setRecipe', ops: ['b64', 'rot'] },
+  { type: 'markEntity', entity: 'ip' },
+  { type: 'markEntity', entity: 'hr' },
+  ...['a', 'b', 'c', 'd', 'e'].map((card, slot) => ({ type: 'placeCard', card, slot })),
+  { type: 'checkChain' },
+];
+
 const horizontalOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
 test.describe('Affichage', () => {
-  test('les 12 pages s’affichent, sans erreur ni débordement horizontal', async ({ page, browserName }) => {
+  test('toutes les pages s’affichent, sans erreur ni débordement horizontal', async ({ page, browserName }) => {
     const errors = watchErrors(page, browserName);
     for (const [path, title] of PAGES) {
       await page.goto(path);
@@ -71,7 +112,7 @@ test.describe('Affichage', () => {
       expect(await horizontalOverflow(page), `débordement horizontal sur ${path}`).toBeLessThanOrEqual(0);
     }
     await expect(page.locator('.tabbar')).toBeVisible();
-    await expect(page.locator('.tabbar a')).toHaveCount(6);
+    await expect(page.locator('.tabbar a')).toHaveCount(8);
   });
 
   test('navigation adaptée à la taille d’écran', async ({ page, isMobile }) => {
@@ -169,6 +210,7 @@ test.describe('Enquête', () => {
     const errors = watchErrors(page, browserName);
     await page.goto('/briefing');
     await page.getByRole('button', { name: /Accepter la mission/ }).click();
+    await skipCinematic(page);
     await expect(page).toHaveURL(/\/centre$/);
 
     // Mission 1 : marquer les 4 lignes de l'intrusion, puis choisir la bonne priorité
@@ -202,14 +244,62 @@ test.describe('Enquête', () => {
     await page.getByRole('button', { name: 'Vérifier l’ordre' }).click();
     await expect(page.getByText('MISSION 3 RÉSOLUE.')).toBeVisible();
 
-    // Rapport
-    await page
-      .locator('.toast')
-      .getByRole('link', { name: /Générer le rapport/ })
-      .click();
+    // Paquet complet : la cinématique de fin d'acte mène au rapport
+    await skipCinematic(page);
+    await expect(page).toHaveURL(/\/rapport$/);
     await expect(page.locator('.reveal .big')).toHaveText('EXFIL:BACKUP');
     await expect(page.locator('.score')).toContainText('100');
     await expect(page.locator('.rail .cnt')).toContainText('12/12');
+    expect(errors).toEqual([]);
+  });
+
+  test('acte II : hameçonnage, capture réseau, confinement, rapport final', async ({ page, browserName }) => {
+    const errors = watchErrors(page, browserName);
+    await seedGuest(page, ACT1);
+
+    // Mission 4 : les 4 preuves techniques du courriel, puis le bon réflexe
+    await page.goto('/centre/mission-4');
+    await page.getByRole('button', { name: 'afficher tous les en-têtes' }).click();
+    for (const text of ['it-support@defensys-it.com', 'spf=fail', 'intranet.defensys.fr/reset', 'Procedure_VPN']) {
+      const mark = page.locator('.mk', { hasText: text });
+      await mark.click();
+      await expect(mark).toHaveAttribute('aria-pressed', 'true');
+    }
+    await page.locator('.opt').nth(1).click();
+    await expect(page.getByText('MISSION 4 RÉSOLUE.', { exact: true })).toBeVisible();
+
+    // Mission 5 : un vrai filtre d'affichage, puis les 4 trames
+    await page.locator('.mtabs a', { hasText: 'capture' }).click();
+    await page.getByLabel('Filtre d’affichage').fill('ip.id == 0x7f3a');
+    await page.getByLabel('Filtre d’affichage').press('Enter');
+    await expect(page.locator('.wsr[data-frame]')).toHaveCount(1);
+    await page.getByRole('button', { name: 'effacer' }).click();
+    for (const frame of [3, 6, 12, 14]) {
+      await page.locator(`.wsr[data-frame="${frame}"]`).dblclick();
+      await expect(page.locator(`.wsr[data-frame="${frame}"]`)).toHaveAttribute('aria-pressed', 'true');
+    }
+    await page.locator('.opt').nth(1).click();
+    await expect(page.getByText('MISSION 5 RÉSOLUE.', { exact: true })).toBeVisible();
+
+    // Mission 6 : deux règles de pare-feu, deux mesures de confinement
+    await page.locator('.mtabs a', { hasText: 'riposte' }).click();
+    const rule = async (chain, field, ip) => {
+      const selects = page.locator('.fwb select');
+      await selects.nth(0).selectOption(chain);
+      await selects.nth(1).selectOption(field);
+      await selects.nth(2).selectOption(ip);
+      await page.getByRole('button', { name: /Appliquer/ }).click();
+    };
+    await rule('INPUT', 'src', '203.0.113.66');
+    await rule('OUTPUT', 'dst', '198.51.100.23');
+    await expect(page.locator('.fwr.ok')).toHaveCount(2);
+    await page.locator('.pb', { hasText: 'Isoler srv-03' }).click();
+    await page.locator('.pb', { hasText: 'Révoquer les accès' }).click();
+
+    await skipCinematic(page);
+    await expect(page).toHaveURL(/\/rapport\/riposte$/);
+    await expect(page.locator('.reveal .big')).toHaveText('OPERATOR:NYX');
+    await expect(page.locator('.score')).toContainText('100');
     expect(errors).toEqual([]);
   });
 
@@ -217,6 +307,66 @@ test.describe('Enquête', () => {
     await page.goto('/centre/mission-1');
     await page.locator('.ll[data-log="1"]').click();
     await expect(page.locator('.ntf.error')).toContainText('−4 pts');
+  });
+});
+
+test.describe('Prologue', () => {
+  test('écran titre à chaque visite, puis le film, que l’on peut passer', async ({ page }) => {
+    await page.addInitScript(() => sessionStorage.removeItem('hackademy.prologue'));
+    await page.goto('/');
+    const gate = page.getByRole('dialog', { name: 'Écran titre' });
+    await expect(gate).toBeVisible();
+    await gate.getByRole('button', { name: /Appuyez sur une touche/ }).click();
+    const film = page.getByRole('dialog', { name: 'Prologue' });
+    await expect(film).toBeVisible();
+    // avec « réduire les animations », le film passe directement au titre
+    await expect(film.locator('.psubt, .ptitle').first()).toContainText(/12 mars 2026|HACK/);
+    await film.getByRole('button', { name: /Passer/ }).click();
+    await expect(film).toBeHidden();
+    await expect(page.locator('main h1')).toBeVisible();
+  });
+});
+
+test.describe('Académie et terminal', () => {
+  test('quiz : corrigé par le serveur, explications, jeton gagné', async ({ page }) => {
+    await page.goto('/academie/encodage');
+    const q = page.locator('.quiz fieldset');
+    // une erreur sur la première question
+    await q.nth(0).locator('label.opt').nth(0).click();
+    await q.nth(1).locator('label.opt').nth(2).click();
+    await q.nth(2).locator('label.opt').nth(1).click();
+    await page.getByRole('button', { name: /Valider le quiz/ }).click();
+    await expect(q.nth(0).locator('.fb')).toContainText('[non]');
+    await expect(q.nth(1).locator('.fb')).toContainText('[ok]');
+    // correction, puis validation
+    await q.nth(0).locator('label.opt').nth(1).click();
+    await page.getByRole('button', { name: /Valider le quiz/ }).click();
+    await expect(page.getByText('Cours validé : +1 jeton')).toBeVisible();
+    await page.goto('/academie');
+    await expect(page.locator('.lcard.ok')).toHaveCount(1);
+  });
+
+  test('terminal : vraies commandes, flag trouvé puis validé', async ({ page, isMobile }) => {
+    await page.goto('/terminal');
+    const input = page.getByLabel('Commande');
+    const run = async (cmd) => {
+      await input.fill(cmd);
+      await input.press('Enter');
+      await expect(input).toBeEnabled();
+    };
+    await run('ls -a /var/tmp');
+    await expect(page.locator('.ttyscreen')).toContainText('.bash_history.swp');
+    await run('whois 198.51.100.23 | grep remarks');
+    await expect(page.locator('.ttyscreen')).toContainText('FLAG{whois_parle_trop}');
+    await run('submit FLAG{whois_parle_trop}');
+    await expect(page.locator('.ttyscreen')).toContainText('flag accepté');
+    await expect(page.locator('.flagl li.ok')).toHaveCount(1);
+    if (!isMobile) {
+      // complétion avec Tab
+      await input.fill('who');
+      await input.press('Tab');
+      await expect(input).toHaveValue(/^who(is|ami)? ?$/);
+    }
   });
 });
 

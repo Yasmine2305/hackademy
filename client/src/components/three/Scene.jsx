@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { whenStageFree } from '../../utils/stageHold.js';
 
 /**
  * Le moteur 3D (Three.js, ~500 Ko) est chargé à la demande, une seule fois,
@@ -28,10 +29,13 @@ export default function Scene({ type, opts, className = '', tip, style, label = 
     let cancelled = false;
     const el = ref.current;
 
-    // on ne charge la 3D que lorsque la scène approche de l'écran
+    // on ne charge la 3D que lorsque la scène approche de l'écran (et que le prologue est fini)
     const mount = () =>
-      loadEngine()
-        .then(({ createScene }) => {
+      whenStageFree()
+        .then(() => (cancelled ? null : loadEngine()))
+        .then((engine) => {
+          if (!engine) return;
+          const { createScene } = engine;
           if (cancelled) return;
           stage.current = createScene(type, el, latest.current);
           setStatus(stage.current ? 'ready' : 'fallback');

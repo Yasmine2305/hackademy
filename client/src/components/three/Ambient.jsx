@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { loadEngine } from './Scene.jsx';
+import { whenStageFree } from '../../utils/stageHold.js';
 
 /**
  * Champ d'étoiles fixe derrière tout le site (dans la div #amb de index.html).
@@ -16,9 +17,10 @@ export default function Ambient() {
     let st = null;
     let cancelled = false;
     const start = () =>
-      loadEngine()
-        .then(({ createAmbient }) => {
-          if (!cancelled) st = createAmbient(el);
+      whenStageFree()
+        .then(() => (cancelled ? null : loadEngine()))
+        .then((engine) => {
+          if (engine && !cancelled) st = engine.createAmbient(el);
         })
         .catch(() => {
           /* pas de WebGL : le dégradé CSS suffit */

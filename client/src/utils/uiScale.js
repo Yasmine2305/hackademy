@@ -24,6 +24,9 @@ function apply() {
   const s = computeScale(window.innerWidth);
   const root = document.getElementById('root');
   if (root) root.style.zoom = s === 1 ? '' : String(s);
+  // les @media voient la largeur réelle (1920 px…), pas la largeur agrandie (1600 px) :
+  // la classe « scaled » permet d'appliquer la mise en page compacte de l'en-tête
+  document.documentElement.classList.toggle('scaled', s > 1);
   document.documentElement.style.setProperty('--vh', `${window.innerHeight / s}px`);
   const changed = window.__uiScale !== s;
   window.__uiScale = s;
