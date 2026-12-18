@@ -1,4 +1,4 @@
-# Hackademy — The Missing Packet
+# Hackademy : The Missing Packet
 
 > Projet Web · Version finale · Groupe 2 · SUP’COM 2026-2027
 > Yasmine Sellami · Ameni Kharrat
