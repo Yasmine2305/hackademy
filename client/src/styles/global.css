@@ -363,6 +363,7 @@ ul {
   font: 500 13px var(--mono);
   color: var(--white);
   flex: none;
+  white-space: nowrap;
 }
 .me:hover {
   border-color: var(--white);

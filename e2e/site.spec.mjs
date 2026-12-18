@@ -303,6 +303,20 @@ test.describe('Enquête', () => {
     expect(errors).toEqual([]);
   });
 
+  test('classement : la ligne du joueur est visible et alignée sur les colonnes', async ({ page }) => {
+    const username = `rang_${Math.random().toString(36).slice(2, 8)}`;
+    const r = await page.request.post('/api/auth/register', { data: { username, password: 'mot-de-passe-de-test' } });
+    const { token } = await r.json();
+    const headers = { Authorization: `Bearer ${token}` };
+    for (const action of ACT1) await page.request.post('/api/game/action', { data: { action }, headers });
+    await page.addInitScript(([k, t]) => localStorage.setItem(k, t), ['hackademy.token', token]);
+    await page.goto('/progression');
+    const row = page.locator('.lb tr', { hasText: username });
+    await expect(row).toBeVisible();
+    const left = (l) => l.evaluate((el) => Math.round(el.getBoundingClientRect().left));
+    expect(await left(row.locator('td').nth(2))).toBe(await left(page.locator('.lb th').nth(2)));
+  });
+
   test('une mauvaise réponse est signalée et coûte des points', async ({ page }) => {
     await page.goto('/centre/mission-1');
     await page.locator('.ll[data-log="1"]').click();
@@ -400,6 +414,12 @@ test.describe('Formulaires et compte', () => {
     await page.goto('/progression');
     await expect(page.locator('.idc')).toContainText(user);
     await expect(page.getByRole('heading', { name: 'classement des analystes' })).toBeVisible();
+    // le nom d'utilisateur reste entier dans l'en-tête (masqué sur téléphone)
+    const chip = page.locator('.top .me');
+    if (await chip.isVisible()) {
+      const box = await chip.boundingBox();
+      expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width);
+    }
 
     await page.getByRole('button', { name: 'Changer le mot de passe' }).click();
     const zone = page.locator('.danger-zone');

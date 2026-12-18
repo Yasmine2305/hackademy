@@ -38,6 +38,18 @@ l’identité visuelle du projet (objectif 2) ; nous l’avons donc rendue **dif
 que supprimée : elle se charge après l’affichage de la page, seulement quand elle approche de l’écran,
 avec une résolution réduite sur petit écran, et elle se met en pause hors de l’écran.
 
+
+**Version finale (18 décembre 2026).** Après l’ajout de l’acte II, de l’Académie et du terminal, médiane de
+3 passages, écran titre du prologue déjà passé (sinon Lighthouse mesure l’écran titre, sans la 3D) :
+
+| Page | Performance mobile | Performance ordinateur | Accessibilité | Bonnes pratiques | SEO |
+|---|---|---|---|---|---|
+| Accueil | 72 | 90 | 100 | 100 | 100 |
+| Centre | 70 | 76 | 100 | 100 | 100 |
+| À propos | 57 | 82 | 100 | 100 | 100 |
+
+Les tests de bout en bout comptent désormais 150 réussites sur 9 configurations (12 sans objet).
+
 ---
 
 ## 2. Finalisation des pages et composants (diapos 3 et 4)

@@ -58,7 +58,7 @@ export default function Leaderboard({ me, refreshKey }) {
         </thead>
         <tbody>
           {data.entries.map((e, i) => (
-            <tr key={e.username} className={e.username === me ? 'me' : undefined}>
+            <tr key={e.username} className={e.username === me ? 'moi' : undefined}>
               <td className="rk">{String(i + 1).padStart(2, '0')}</td>
               <td>
                 {e.username}

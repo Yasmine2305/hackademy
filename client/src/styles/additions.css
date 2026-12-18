@@ -259,7 +259,7 @@ main {
   border-bottom: 1px solid var(--line);
   color: var(--fg);
 }
-.lb tr.me td {
+.lb tr.moi td {
   color: var(--green);
 }
 .lb td.rk {

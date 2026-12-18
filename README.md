@@ -1,6 +1,6 @@
 # Hackademy — The Missing Packet
 
-> Projet Web · Objectifs 3 et 4 · Groupe 2 · SUP’COM 2026-2027
+> Projet Web · Version finale · Groupe 2 · SUP’COM 2026-2027
 > Yasmine Sellami · Ameni Kharrat
 
 > ### ▶ Lancer le site en 30 secondes (Windows)
@@ -25,7 +25,7 @@ l’opérateur de l’attaque.
 > avec 6 flags à trouver, **mode Crise** chronométré avec classement séparé, XP, grades, 12 badges,
 > certificat imprimable, cinématiques et habillage sonore synthétisé.
 
-Ce dépôt est la version développée des maquettes de l’objectif 2 : 11 pages dynamiques,
+Ce dépôt est la version finale du projet, issue des maquettes de l’objectif 2 : 19 pages dynamiques,
 un frontend React complet et un backend Node.js qui vérifie les réponses, calcule le score et
 sauvegarde la progression.
 
@@ -208,7 +208,7 @@ hackademy/
 └── docs/
     ├── API.md              référence de l'API REST
     ├── OBJECTIF4.md        rapport de l'objectif 4 (optimisations, scores avant/après)
-    ├── lighthouse/         rapports Lighthouse finaux (à ouvrir dans un navigateur)
+    ├── lighthouse/         rapports Lighthouse de l’objectif 4 (17 novembre 2026)
     └── tests-navigateurs/  rapport des tests multi-navigateurs (Playwright)
 ```
 

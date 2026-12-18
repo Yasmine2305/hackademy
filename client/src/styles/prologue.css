@@ -89,6 +89,7 @@ html {
   background: #000;
   color: #e8f1f5;
   overflow: hidden;
+  overflow: clip; /* « hidden » resterait défilable par le focus du clavier */
 }
 .prologue.film {
   animation: cine-in 0.6s ease-out;
